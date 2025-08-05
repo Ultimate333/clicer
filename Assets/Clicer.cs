@@ -1,34 +1,34 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class Clicer : MonoBehaviour
 {
 
-    [SerializeField] private Text scoreText;
-    [SerializeField] private Image buttonImage;
-    [SerializeField] private AudioSource clickSound;
+    public float oxygen = 100f;
+    public float oxygenDrain = 10f;
+    public Image oxygenBar;
+    public Gradient oxygenGradient;
 
-    private int score;
-    private Color originalColor;
-
-    void Start()
+    void Update()
     {
-        originalColor = buttonImage.color;
-        UpdateUI();
+        // Уменьшение кислорода
+        oxygen -= oxygenDrain * Time.deltaTime;
+        oxygen = Mathf.Clamp(oxygen, 0, 100);
+
+        // Обновление UI
+        UpdateOxygenUI();
+
+        // Проверка кислорода
+        if (oxygen <= 0) SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    public void OnButtonClick()
+    void UpdateOxygenUI()
     {
-        score++;
-        UpdateUI();
-
-        // Визуальная обратная связь
-        
-        
-
-        if (clickSound) clickSound.Play();
+        float fillAmount = oxygen / 100f;
+        oxygenBar.fillAmount = fillAmount;
+        oxygenBar.color = oxygenGradient.Evaluate(fillAmount);
     }
 
-    private void UpdateUI() => scoreText.text = $"Очки: {score}";
-    private void ResetColor() => buttonImage.color = originalColor;
+    public void AddOxygen(float amount) => oxygen = Mathf.Clamp(oxygen + amount, 0, 100);
 }
